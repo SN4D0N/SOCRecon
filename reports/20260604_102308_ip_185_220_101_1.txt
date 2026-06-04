@@ -1,0 +1,67 @@
+============================================================
+  IOC ENRICHMENT REPORT
+  IOC    : 185.220.101.1
+  Type   : IP
+  Time   : 2026-06-04 10:23:08 UTC
+============================================================
+
+============================================================
+  VirusTotal
+============================================================
+  malicious                    15
+  suspicious                   2
+  harmless                     44
+  undetected                   30
+  total_engines                91
+  reputation                   -24
+  tags                         suspicious-udp, tor, self-signed
+  last_analysis_date           1780567496
+  community_score              {"harmless": 8, "malicious": 12}
+
+============================================================
+  AbuseIPDB
+============================================================
+  abuse_confidence_score       100
+  is_public                    True
+  ip_version                   4
+  is_whitelisted               False
+  country_code                 DE
+  isp                          Artikel10 e.V.
+  domain                       artikel10.org
+  usage_type                   Commercial
+  total_reports                145
+  num_distinct_users           85
+  last_reported_at             2026-06-01T08:20:42+00:00
+
+============================================================
+  Shodan
+============================================================
+  ERROR: Shodan free tier does not permit this lookup
+
+============================================================
+  AlienVault OTX
+============================================================
+  pulse_count                  0
+  pulses                       —
+  reputation                   —
+  country                      —
+  asn                          —
+  passive_dns                  {'hostname': 'goji.security-awareness-kampagne.de', 'address': '185.220.101.1', 'first': '2022-11-27T16:01:53', 'last': '2022-11-27T16:01:53'}, {'hostname': 'nc.security-awareness-kampagne.de', 'address': '185.220.101.1', 'first': '2022-11-27T16:00:25', 'last': '2022-11-27T16:00:39'}, {'hostname': 'block2.mmms.eu', 'address': '185.220.101.1', 'first': '2022-10-07T18:55:52', 'last': '2022-10-07T18:59:03'}, {'hostname': 'berlin01.tor-exit.artikel10.org', 'address': '185.220.101.1', 'first': '2022-05-04T19:15:53', 'last': '2025-10-17T19:32:03'}, {'hostname': 'relayon.download', 'address': '185.220.101.1', 'first': '2020-07-25T20:13:02', 'last': '2020-07-25T20:13:02'}
+  malware_samples              0
+
+============================================================
+  Whois
+============================================================
+  domain_name                  artikel10.org
+  registrar                    INWX GmbH
+  creation_date                2017-08-11 10:23:51+00:00
+  expiration_date              2026-08-11 10:23:51+00:00
+  updated_date                 2025-08-15 11:47:07+00:00
+  name_servers                 ns.inwx.de, ns2.inwx.de, ns3.inwx.eu
+  status                       clientTransferProhibited https://icann.org/epp#clientTransferProhibited
+  emails                       abuse@inwx.com
+  org                          —
+  country                      —
+  dnssec                       signedDelegation
+
+============================================================

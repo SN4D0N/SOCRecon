@@ -1,0 +1,11 @@
+api_keys:
+  virustotal: "69274279b0e64c92679841f080aad929a7ac0c937c20328168ee016f97d2b33d"
+  abuseipdb: "cb0ce036fd25fb314845917d0eaa566b3d214fd63f2bfa6656cbfe6e51b3035c8c197089b16d8fd6"
+  shodan: "RmqDjaEvp71LHC6yFopvhuEFJHw15vE7"
+  urlscan: "019e8f2e-98db-72c2-b140-408c4761ca4b"
+  otx: "d590f1227e8ea432b3a28ca626cda5ddd4b765fab0cd4a9c484e1457d3d2b240"
+
+settings:
+  timeout: 10
+  max_retries: 2
+  output_dir: "./reports"
