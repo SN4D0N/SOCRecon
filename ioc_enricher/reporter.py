@@ -48,6 +48,33 @@ def _safe(val) -> str:
     return s if s else "—"
 
 
+def _render_risk_banner(risk: dict) -> None:
+    score = risk["score"]
+    verdict = risk["verdict"]
+    colour = risk["colour"]
+    factors = risk["factors"]
+    mitre = risk["mitre"]
+
+    console.print(Panel(
+        f"[{colour}]  RISK SCORE: {score}/100  —  {verdict}  [/{colour}]",
+        border_style=colour.replace("bold ", ""),
+        padding=(0, 2),
+    ))
+
+    if factors:
+        console.print()
+        console.print("  [dim]Contributing factors:[/dim]")
+        for f in factors:
+            console.print(f"    [dim]·[/dim] {f}")
+
+    if mitre:
+        console.print()
+        console.print("  [dim]MITRE ATT&CK techniques observed:[/dim]")
+        for t in mitre:
+            console.print(f"    [dim]·[/dim] [yellow]{t['id']}[/yellow]  {t['name']}")
+    console.print()
+
+
 def _render_virustotal(data: dict) -> None:
     if "error" in data:
         console.print(f"  [red]Error:[/red] {data['error']}")
@@ -114,7 +141,7 @@ def _render_shodan(data: dict) -> None:
         bt.add_column("Product")
         bt.add_column("Version")
         for b in banners:
-            bt.add_row(_safe(b.get("port")), _safe(b.get("transport", "tcp")), _safe(b.get("product")), _safe(b.get("version")))
+            bt.add_row(_safe(b.get("port")), _safe(b.get("transport")), _safe(b.get("product")), _safe(b.get("version")))
         console.print(bt)
 
 
@@ -202,15 +229,18 @@ SECTION_RENDERERS = {
 SOURCE_ORDER = ["virustotal", "abuseipdb", "shodan", "urlscan", "otx", "whois"]
 
 
-def render_rich(ioc: str, ioc_type: str, results: dict) -> None:
+def render_rich(ioc: str, ioc_type: str, results: dict, risk: dict = None) -> None:
     ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
     console.print()
     console.print(Panel(
         f"[bold white]{ioc}[/bold white]\n[dim]{ioc_type.upper()}  ·  {ts}[/dim]",
-        title="[bold cyan]IOC Enrichment Report[/bold cyan]",
+        title="[bold cyan]SOCRecon — IOC Enrichment Report[/bold cyan]",
         border_style="cyan",
         padding=(1, 4),
     ))
+    if risk:
+        console.print(Rule("[bold]Risk Assessment[/bold]", style="dim"))
+        _render_risk_banner(risk)
     for source in SOURCE_ORDER:
         if source not in results:
             continue
@@ -218,6 +248,21 @@ def render_rich(ioc: str, ioc_type: str, results: dict) -> None:
         console.print(Rule(f"[bold]{label}[/bold]", style="dim"))
         renderer(results[source])
     console.print()
+
+
+def _plain_risk(risk: dict) -> str:
+    lines = [f"\n{'='*60}", "  RISK ASSESSMENT", f"{'='*60}"]
+    lines.append(f"  {'Score':<28} {risk['score']}/100")
+    lines.append(f"  {'Verdict':<28} {risk['verdict']}")
+    if risk["factors"]:
+        lines.append("\n  Contributing factors:")
+        for f in risk["factors"]:
+            lines.append(f"    · {f}")
+    if risk["mitre"]:
+        lines.append("\n  MITRE ATT&CK techniques:")
+        for t in risk["mitre"]:
+            lines.append(f"    · {t['id']}  {t['name']}")
+    return "\n".join(lines)
 
 
 def _plain_section(title: str, data: dict) -> str:
@@ -234,9 +279,11 @@ def _plain_section(title: str, data: dict) -> str:
     return "\n".join(lines)
 
 
-def render_plain(ioc: str, ioc_type: str, results: dict) -> str:
+def render_plain(ioc: str, ioc_type: str, results: dict, risk: dict = None) -> str:
     ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
-    lines = ["="*60, "  IOC ENRICHMENT REPORT", f"  IOC    : {ioc}", f"  Type   : {ioc_type.upper()}", f"  Time   : {ts}", "="*60]
+    lines = ["="*60, "  SOCRecon — IOC ENRICHMENT REPORT", f"  IOC    : {ioc}", f"  Type   : {ioc_type.upper()}", f"  Time   : {ts}", "="*60]
+    if risk:
+        lines.append(_plain_risk(risk))
     for source in SOURCE_ORDER:
         if source not in results:
             continue
@@ -246,12 +293,22 @@ def render_plain(ioc: str, ioc_type: str, results: dict) -> str:
     return "\n".join(lines)
 
 
-def save_report(ioc: str, ioc_type: str, results: dict, config: dict) -> None:
+def render_json(ioc: str, ioc_type: str, results: dict, risk: dict = None) -> str:
+    return json.dumps({
+        "ioc": ioc,
+        "type": ioc_type,
+        "timestamp": datetime.utcnow().isoformat(),
+        "risk": risk,
+        "results": results,
+    }, indent=2, default=str)
+
+
+def save_report(ioc: str, ioc_type: str, results: dict, config: dict, risk: dict = None) -> None:
     from ioc_enricher.config import get_setting
     output_dir = Path(get_setting(config, "output_dir", "./reports"))
     output_dir.mkdir(parents=True, exist_ok=True)
     safe_ioc = ioc.replace("/", "_").replace(":", "_").replace(".", "_")
     ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     filename = output_dir / f"{ts}_{ioc_type}_{safe_ioc}.txt"
-    filename.write_text(render_plain(ioc, ioc_type, results))
+    filename.write_text(render_plain(ioc, ioc_type, results, risk))
     console.print(f"\n[green]Report saved:[/green] {filename}")

@@ -39,7 +39,7 @@ def enrich(ioc, ioc_type, config, sources=None):
         applicable = [s for s in applicable if s in sources]
 
     results = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(applicable)) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(len(applicable), 1)) as executor:
         futures = {executor.submit(_run_source, name, ioc, ioc_type, config): name for name in applicable}
         for future in concurrent.futures.as_completed(futures):
             name, result = future.result()
